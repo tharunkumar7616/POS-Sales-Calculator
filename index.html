@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Merchants made easy</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f5f7fb;
+}
+
+.tabs {
+  display:flex;
+  background:#5f259f;
+}
+
+.tabs button {
+  flex:1;
+  padding:14px;
+  border:none;
+  background:none;
+  color:#fff;
+  font-weight:bold;
+}
+
+.tabs button.active {
+  background:#4a1d7a;
+}
+
+.tab-content {
+  display:none;
+  padding:15px;
+}
+
+.tab-content.active {
+  display:block;
+}
+
+.card {
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+  margin-top:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+input {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button.calc {
+  width:100%;
+  padding:12px;
+  background:#5f259f;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+}
+
+.result {
+  margin-top:10px;
+  line-height:1.6;
+}
+
+.footer {
+  margin-top:25px;
+  text-align:center;
+  font-size:12px;
+}
+
+.label {
+  font-size:13px;
+  margin-top:5px;
+}
+
+.desc {
+  font-size:13px;
+  color:#666;
+  margin-bottom:10px;
+}
+
+.img {
+  width:100%;
+  border-radius:10px;
+  margin:10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="tabs">
+  <button class="active" onclick="openTab(0)">UPI QR</button>
+  <button onclick="openTab(1)">MDR</button>
+  <button onclick="openTab(2)">Loan & EDI</button>
+</div>
+
+<!-- TAB 1 -->
+<div class="tab-content active">
+  <div class="card">
+    <h3>UPI QR Generator</h3>
+    <div class="desc">Create instant UPI QR codes for quick payments. Enter your VPA details and generate QR instantly.</div>
+
+    <div class="label">VPA Name</div>
+    <input id="name" value="Q">
+
+    <div class="label">VPA Handle</div>
+    <input id="handle" value="@ybl">
+
+    <button class="calc" onclick="generateQR()">Generate QR</button>
+
+    <canvas id="qr" style="margin-top:15px;"></canvas>
+  </div>
+
+  <div class="footer">
+    Created By:- Tharun Kumar<br>
+    tharunkumar7616@gmail.com
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="tab-content">
+  <div class="card">
+    <h3>MDR Calculator (POS Transactions)</h3>
+    <div class="desc">Calculate MDR percentage or charges for POS transactions. Useful for comparing device charges across providers.</div>
+
+    <h4>Find MDR %</h4>
+    <input id="amt1" placeholder="Transaction Amount">
+    <input id="chg1" placeholder="Charges">
+    <button class="calc" onclick="mdr1()">Calculate</button>
+    <div id="r1" class="result"></div>
+
+    <h4 style="margin-top:20px;">Find Charges</h4>
+    <input id="amt2" placeholder="Transaction Amount">
+    <input id="mdr" placeholder="MDR %">
+    <button class="calc" onclick="mdr2()">Calculate</button>
+    <div id="r2" class="result"></div>
+
+  </div>
+
+  <div class="footer">
+    Created By:- Tharun Kumar<br>
+    tharunkumar7616@gmail.com
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div class="tab-content">
+  <div class="card">
+    <h3>Loan & EDI Calculator</h3>
+    <div class="desc">Estimate loan disbursal, interest, repayment and EDI based on standard lending calculations.</div>
+
+    <div class="label">Loan Amount</div>
+    <input id="loan">
+
+    <div class="label">Duration (Months)</div>
+    <input id="months">
+
+    <div class="label">Processing Fee (%) - Default 2.3%</div>
+    <input id="feePercent" value="2.3">
+
+    <button class="calc" onclick="calcLoan()">Calculate</button>
+
+    <div id="loanResult" class="result"></div>
+  </div>
+
+  <div class="footer">
+    Created By:- Tharun Kumar<br>
+    tharunkumar7616@gmail.com
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"></script>
+
+<script>
+function openTab(index){
+  let tabs = document.querySelectorAll(".tab-content");
+  let buttons = document.querySelectorAll(".tabs button");
+
+  tabs.forEach((t,i)=> t.classList.toggle("active", i===index));
+  buttons.forEach((b,i)=> b.classList.toggle("active", i===index));
+}
+
+function generateQR(){
+  let vpa = document.getElementById("name").value + document.getElementById("handle").value;
+  QRCode.toCanvas(document.getElementById("qr"), `upi://pay?pa=${vpa}`);
+}
+
+function mdr1(){
+  let amt = parseFloat(document.getElementById("amt1").value);
+  let chg = parseFloat(document.getElementById("chg1").value);
+  if(isNaN(amt)||isNaN(chg)) return alert("Enter valid inputs");
+  document.getElementById("r1").innerHTML = `<b>MDR %:</b> ${(chg/amt*100).toFixed(2)}%`;
+}
+
+function mdr2(){
+  let amt = parseFloat(document.getElementById("amt2").value);
+  let mdr = parseFloat(document.getElementById("mdr").value);
+  if(isNaN(amt)||isNaN(mdr)) return alert("Enter valid inputs");
+  document.getElementById("r2").innerHTML = `<b>Charges:</b> ₹${(amt*mdr/100).toFixed(2)}`;
+}
+
+function calcLoan(){
+  let loan = parseFloat(document.getElementById("loan").value);
+  let months = parseFloat(document.getElementById("months").value);
+  let feePercent = parseFloat(document.getElementById("feePercent").value);
+  if(isNaN(loan)||isNaN(months)||isNaN(feePercent)) return alert("Enter valid inputs");
+
+  let fee = loan * feePercent/100;
+  let disbursal = loan - fee;
+  let interest = loan * 0.02 * months;
+  let total = loan + interest;
+  let edi = total / 365;
+
+  document.getElementById("loanResult").innerHTML =
+    `<b>Processing Fee:</b> ₹${fee.toFixed(2)}<br>
+     <b>Loan Disbursal:</b> ₹${disbursal.toFixed(2)}<br>
+     <b>Total Interest:</b> ₹${interest.toFixed(2)}<br>
+     <b>Total Repayment:</b> ₹${total.toFixed(2)}<br>
+     <b>EDI:</b> ₹${edi.toFixed(2)}`;
+}
+</script>
+
+</body>
+</html>
